@@ -1,0 +1,63 @@
+# Byte-compiled / optimized
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Data files (keep folder structure, ignore large datasets)
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/README.md
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/README.md
+
+# Trained models (keep folder, ignore binaries)
+models/*
+!models/.gitkeep
+!models/README.md
+
+# Reports / figures generated at runtime
+reports/figures/*
+!reports/figures/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Node tooling (if used for report helpers)
+node_modules/
+_generate_week1_report.js
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Packaging / testing / coverage
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary
+*.tmp
+*.log
+~$*

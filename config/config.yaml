@@ -1,0 +1,73 @@
+# Project configuration — AI-Powered Credit Card Fraud Detection System
+# AML-3403 | Group 6 | Fall 2026
+
+project:
+  name: "AI-Powered Credit Card Fraud Detection System"
+  course_code: "AML-3403"
+  group: "Group 6"
+  semester: "Fall 2026"
+  faculty_supervisor: "William Pourmajidi"
+
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  models: "models"
+  figures: "reports/figures"
+  notebooks: "notebooks"
+
+# Dataset settings (update after final dataset selection)
+data:
+  # Example: Kaggle Credit Card Fraud Detection (European cardholders)
+  # Place the CSV under data/raw/ after download.
+  filename: "creditcard.csv"
+  target_column: "Class"          # 0 = legitimate, 1 = fraudulent
+  test_size: 0.2
+  random_state: 42
+  validation_size: 0.1
+
+preprocessing:
+  handle_missing: true
+  scale_features: true
+  scaler: "standard"              # options: standard | robust | minmax
+  drop_duplicates: true
+
+# Class imbalance handling (fraud datasets are typically highly imbalanced)
+imbalance:
+  method: "smote"                 # options: none | smote | undersample | class_weight
+  sampling_strategy: "auto"
+
+# Candidate models to evaluate (final choice based on experiments)
+models:
+  candidates:
+    - logistic_regression
+    - random_forest
+    - xgboost
+  default: "random_forest"
+
+training:
+  n_jobs: -1
+  cross_validation_folds: 5
+
+# Metrics suitable for imbalanced fraud classification
+evaluation:
+  primary_metrics:
+    - precision
+    - recall
+    - f1
+    - roc_auc
+    - average_precision
+  report_confusion_matrix: true
+
+team:
+  - name: "Jatin Vaghela"
+    student_id: "c0968267"
+    role: "Team coordination, project planning"
+  - name: "Pratikkumar Bhupendrabhai Chavda"
+    student_id: "c0968446"
+    role: "Dataset research, requirements, technical planning"
+  - name: "Amal Satheesan"
+    student_id: "c0959761"
+    role: "ML approach research, data-analysis planning, documentation"
+  - name: "Dev Pankajkumar Bajaniya"
+    student_id: "c0969392"
+    role: "AI/ML workflow planning, technical research, implementation"
