@@ -1,128 +1,126 @@
 # AI-Powered Credit Card Fraud Detection System
 
-**AML-3403 Capstone Project · Group 6 · Fall 2026**  
-**Faculty Supervisor:** William Pourmajidi
+AML-3403 Capstone Project, Group 7, Fall 2026  
+Faculty Supervisor: William Pourmajidi
 
-Machine-learning prototype that classifies credit card transactions as **legitimate** or **potentially fraudulent**, with emphasis on class imbalance, proper evaluation metrics, and a reproducible workflow.
+Machine learning system that scores credit card transactions as legitimate or potentially fraudulent. The work focuses on class imbalance, leakage-safe preprocessing, and evaluation with precision, recall, F1, ROC-AUC, and PR-AUC rather than accuracy alone.
 
----
+## Team and ownership
 
-## Team
+| Member | Student ID | Owns |
+|--------|------------|------|
+| Jatin Vaghela | c0968267 | Coordination, docs, `src/team.py`, course reports |
+| Pratikkumar Bhupendrabhai Chavda | c0968446 | Dataset, `data_loader`, `preprocessing`, `prepare_dataset` |
+| Amal Satheesan | c0959761 | EDA, `modeling` metrics/plots, `evaluate`, report reading |
+| Dev Pankajkumar Bajaniya | c0969392 | `features`, `train`, `predict`, Streamlit `app/`, tests |
 
-| Member | Student ID | Initial responsibility |
-|--------|------------|------------------------|
-| Jatin Vaghela | c0968267 | Team coordination, project planning |
-| Pratikkumar Bhupendrabhai Chavda | c0968446 | Dataset research, requirements, technical planning |
-| Amal Satheesan | c0959761 | ML approach research, data-analysis planning, documentation |
-| Dev Pankajkumar Bajaniya | c0969392 | AI/ML workflow planning, technical research, implementation |
+See `CONTRIBUTORS.md` and `docs/Developer_Log.md` for the full split. Every run, with its settings and results, is recorded in `docs/Research_Log.md`.
 
-Week 1 Team Lead: **Jatin Vaghela**
+## What is implemented
 
----
+- Dataset discovery and validation (`python -m src.validate_dataset`)
+- Leakage-safe train / validation / test splits
+- Imbalance experiments: `class_weight`, `random_under_sampler`, `smote`
+- Models: Logistic Regression, Decision Tree, Random Forest, XGBoost
+- Comparison reports, confusion matrices, ROC and PR curves
+- Streamlit prediction dashboard (`app/app.py`)
+- Automated tests under `tests/`
 
-## Project workflow (from proposal)
+## Setup (one time)
 
-1. **Data collection** — identify and obtain a suitable transaction dataset  
-2. **Data understanding** — inspect attributes, distributions, quality  
-3. **Preprocessing** — clean, transform, split, scale, address imbalance  
-4. **Exploratory analysis** — patterns between legitimate vs fraudulent  
-5. **Model development** — train candidate classifiers  
-6. **Evaluation** — precision, recall, F1, ROC-AUC, PR-AUC, confusion matrix  
-7. **Fraud prediction** — classify new transactions via the selected workflow  
-8. **Documentation** — experiments, results, limitations, future work  
-
----
-
-## Repository structure
-
-```text
-├── AML3403_Group6_..._Project_Proposal.pdf   # Official proposal
-├── MOM/                                      # Minutes of Meeting
-├── weekly_report/                            # Weekly progress reports
-├── config/config.yaml                        # Paths, data, models, metrics
-├── data/
-│   ├── raw/                                  # Place downloaded CSV here
-│   └── processed/                            # Pipeline outputs (local)
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_preprocessing.ipynb
-│   └── 03_model_development.ipynb
-├── src/
-│   ├── data/          # load + preprocess
-│   ├── features/      # feature helpers
-│   ├── models/        # train + evaluate
-│   ├── utils/
-│   └── train_pipeline.py
-├── models/            # saved .joblib artefacts
-├── reports/figures/   # plots for reports
-├── docs/
-├── tests/
-└── requirements.txt
+```powershell
+cd D:\AML-3403-OTT01-AI-and-ML-Capstone-Project
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
----
+## Commands to run the project and get results
 
-## Setup
+### Option A: helper script (recommended)
 
-```bash
-# 1. Create and activate a virtual environment (recommended)
-python -m venv .venv
+Full train (all strategies, slower):
 
-# Windows PowerShell
+```powershell
+.\scripts\run_project.ps1
+```
+
+Faster train (class_weight only):
+
+```powershell
+.\scripts\run_project.ps1 -Quick
+```
+
+Train then open the dashboard:
+
+```powershell
+.\scripts\run_project.ps1 -Quick -LaunchApp
+```
+
+### Option B: step by step
+
+```powershell
+# 0) activate venv first
 .\.venv\Scripts\Activate.ps1
 
-# 2. Install dependencies
-pip install -r requirements.txt
+# 1) extract dataset (only needed once)
+Expand-Archive -Path data\raw\creditcard.csv.zip -DestinationPath data\raw -Force
 
-# 3. Add dataset
-#    Download a credit card fraud CSV and save as:
-#    data/raw/creditcard.csv
-#    (or update config/config.yaml -> data.filename)
+# 2) validate data (Pratik's path)
+python -m src.validate_dataset
 
-# 4. Run smoke tests (no dataset required)
-pytest -q
+# 3) train models and write reports (Dev + Amal outputs)
+#    quick:
+python -m src.train --strategies class_weight
+#    full comparison:
+python -m src.train
 
-# 5. After dataset is in place, run the full train/eval pipeline
-python -m src.train_pipeline
+# 4) re-score saved models
+python -m src.evaluate
+
+# 4b) duplicate audit + duplicates-kept baseline check (Pratik)
+python -m src.duplicate_analysis
+
+# 5) open dashboard
+streamlit run app\app.py
+
+# 6) run tests anytime
+python -m pytest -q
 ```
 
-Open notebooks from the project root (or add the project root to `PYTHONPATH`) so `import src...` works.
+### Where results appear
 
----
+| Output | Path |
+|--------|------|
+| Trained models | `models\*.joblib` |
+| Test comparison table | `reports\model_comparison.csv` |
+| Validation table | `reports\validation_comparison.csv` |
+| Experiment config | `reports\experiment_config.json` |
+| Figures | `reports\figures\` |
 
-## Configuration
+How to read those files: `reports\README.md` (Amal).
 
-Edit `config/config.yaml` to control:
+## Repository layout
 
-- Dataset filename and target column  
-- Train / validation / test split sizes  
-- Scaler and imbalance strategy (`smote` | `undersample` | `class_weight` | `none`)  
-- Candidate models (`logistic_regression`, `random_forest`, `xgboost`)  
-- Evaluation metrics  
-
----
+```text
+CONTRIBUTORS.md      who owns what
+MOM/                 minutes of meeting
+weekly_report/       weekly progress reports
+docs/                final report + developer log
+config/              project settings
+data/raw/            creditcard.csv.zip (extract before training)
+notebooks/           EDA notebooks
+src/                 load, preprocess, train, evaluate, predict
+models/              saved pipelines after training
+reports/             metrics and figures after training
+app/                 Streamlit dashboard
+scripts/             run_project.ps1
+tests/               pytest suite
+```
 
 ## Scope
 
-**In scope:** feasible fraud-detection prototype on an accessible dataset, within the AML-3403 timeline.  
+In scope: feasible fraud-detection prototype on a public transaction dataset.
 
-**Out of scope (unless later approved):** live banking integration, real-time production transaction processing.
-
----
-
-## Weekly reports & MOM
-
-| Folder | Contents |
-|--------|----------|
-| `MOM/` | Weekly minutes of meeting |
-| `weekly_report/` | Capstone weekly progress reports (see `Week_1_Report.docx`) |
-
----
-
-## Immediate next steps (post Week 1 / Week 2)
-
-- Finalize problem statement and detailed objectives  
-- Identify and review candidate credit card fraud datasets  
-- Review ML approaches and imbalance-aware evaluation metrics  
-- Define sprint tasks and begin data exploration  
-- Submit proposal for faculty review  
+Out of scope unless later approved: live banking integration and production-scale processing.
